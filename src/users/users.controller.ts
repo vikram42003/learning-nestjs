@@ -1,35 +1,35 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { UsersService } from "./users.service";
 
 @Controller("users")
 export class UsersController {
-  // GET /users or /users?role=value
-  @Get()
+  constructor(private readonly usersService: UsersService) {}
+
+  @Get() // GET /users or /users?role=value
   findAll(@Query("role") role?: "INTERN" | "ENGINEER" | "ADMIN") {
-    return [role];
+    return this.usersService.findAll(role);
   }
 
-  // GET /users/:id
-  @Get(":id")
+  @Get(":id") // GET /users/:id
   findOne(@Param("id") id: string) {
-    return { message: `The id is ${id}` };
+    return this.usersService.findOne(+id);
   }
 
-  // POST /users
-  @Post()
-  create(@Body() body: unknown) {
-    console.log(body);
-    return body;
+  @Post() // POST /users
+  create(@Body() user: { name: string; email: string; role: "INTERN" | "ENGINEER" | "ADMIN" }) {
+    return this.usersService.create(user);
   }
 
-  // PATHCH /users/:id
-  @Patch(":id")
-  update(@Param("id") id: string, @Body() body: object) {
-    return { id: `The id is ${id}`, ...body };
+  @Patch(":id") // PATCH /users/:id
+  update(
+    @Param("id") id: string,
+    @Body() userUpdate: { name?: string; email?: string; role?: "INTERN" | "ENGINEER" | "ADMIN" },
+  ) {
+    return this.usersService.update(+id, userUpdate);
   }
 
-  // DELETE /users/:id
-  @Delete(":id")
+  @Delete(":id") // DELETE /users/:id
   delete(@Param("id") id: string) {
-    return { message: `deleted user with id ${id}` };
+    return this.usersService.delete(+id);
   }
 }
