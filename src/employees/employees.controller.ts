@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from "@nestjs/common";
 import { EmployeesService } from "./employees.service";
-import { Prisma } from "../generated/prisma/client.js";
+import { Prisma } from "generated/prisma";
 
 @Controller("employees")
 export class EmployeesController {

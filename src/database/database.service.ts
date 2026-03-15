@@ -1,18 +1,15 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
-import { PrismaClient } from "../generated/prisma/client.js";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../../generated/prisma/index.js";
+import { withAccelerate } from "@prisma/extension-accelerate";
 import "dotenv/config";
 
 @Injectable()
-export class DatabaseService extends PrismaClient implements OnModuleInit {
-  constructor() {
-    const adapter = new PrismaPg({
-      connectionString: process.env.DATABASE_URL as string,
-    });
-    super({ adapter });
-  }
+export class DatabaseService implements OnModuleInit {
+  prisma = new PrismaClient({
+    accelerateUrl: process.env.DATABASE_URL,
+  }).$extends(withAccelerate());
 
   async onModuleInit() {
-    await this.$connect();
+    await this.prisma.$connect();
   }
 }
